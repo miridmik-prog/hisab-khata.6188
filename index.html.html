@@ -621,6 +621,9 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
     <h2 id="authTitle">🔒 হিসাব খাতা লক</h2>
     <div class="auth-sub" id="authSub">এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন</div>
     <form id="authForm" class="auth-form" autocomplete="off">
+      <div class="auth-field" id="authAccountWrap" hidden>
+        <input id="authAccount" type="text" maxlength="40" autocomplete="username" placeholder="অ্যাকাউন্টের নাম লিখুন" aria-label="অ্যাকাউন্টের নাম">
+      </div>
       <div class="auth-field" id="authOldWrap" hidden>
         <input id="authOld" type="password" inputmode="numeric" maxlength="8" placeholder="বর্তমান PIN" aria-label="বর্তমান PIN">
         <button type="button" class="auth-eye" data-target="authOld" title="পাসওয়ার্ড দেখুন/লুকান">👁️</button>
@@ -1766,6 +1769,7 @@ calc();
 /* User Password Lock System */
 (function(){
   const KEY='hp_pass_hash';
+  const ACCOUNT_KEY='hp_account_name';
   const DEVICE_KEY='hp_device_binding';
   const UNLOCK_KEY='hp_browser_unlocked';
   function getDeviceBinding(){
@@ -1789,6 +1793,7 @@ calc();
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
   }
   const lockEl=$('authLock'),formEl=$('authForm'),titleEl=$('authTitle'),subEl=$('authSub');
+  const accountWrap=$('authAccountWrap'),accountEl=$('authAccount');
   const oldWrap=$('authOldWrap'),oldEl=$('authOld'),passEl=$('authPass'),confWrap=$('authConfirmWrap'),confEl=$('authConfirm');
   const errEl=$('authErr'),submitBtn=$('authSubmitBtn'),changeBtn=$('authChangeBtn'),cancelBtn=$('authCancelBtn');
 
@@ -1799,12 +1804,14 @@ calc();
   try { curLang = localStorage.getItem('hp_lang') || 'bn'; } catch {}
   const i18nAuth = {
     bn: {
+      accountPh: 'অ্যাকাউন্টের নাম লিখুন',
+      unlockSubAccount: 'অ্যাকাউন্টের নাম ও PIN দিয়ে হিসাব খাতা খুলুন',
       unlockTitle: '🔒 হিসাব খাতা লক',
       unlockSub: 'এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন',
       unlockPh: '৪-৮ সংখ্যার PIN লিখুন',
       unlockBtn: 'আনলক করুন',
       setupTitle: '🔐 নতুন PIN সেট করুন',
-      setupSub: 'শুধু এই ব্রাউজার ও ডিভাইসে ব্যবহার করার জন্য ৪-৮ সংখ্যার PIN দিন',
+      setupSub: 'অ্যাকাউন্টের নাম ও ৪-৮ সংখ্যার PIN দিন',
       setupPh: 'নতুন PIN লিখুন',
       setupBtn: 'PIN সেট করুন',
       changeTitle: '🔑 PIN পরিবর্তন',
@@ -1816,12 +1823,14 @@ calc();
       cancelLink: 'বাতিল'
     },
     en: {
+      accountPh: 'Enter account name',
+      unlockSubAccount: 'Enter account name and PIN to open Hisab Khata',
       unlockTitle: '🔒 Hisab Khata Lock',
       unlockSub: 'Enter your PIN to unlock this device',
       unlockPh: 'Enter 4-8 digit PIN',
       unlockBtn: 'Unlock',
       setupTitle: '🔐 Set New PIN',
-      setupSub: 'Set a 4-8 digit PIN for this browser and device only',
+      setupSub: 'Enter an account name and a 4-8 digit PIN',
       setupPh: 'Enter new PIN',
       setupBtn: 'Set PIN',
       changeTitle: '🔑 Change PIN',
@@ -1841,6 +1850,7 @@ calc();
     if($('langEnBtn')) $('langEnBtn').classList.toggle('active', lang === 'en');
     oldEl.placeholder = t.oldPh;
     confEl.placeholder = t.confPh;
+    accountEl.placeholder = t.accountPh;
     changeBtn.textContent = t.changeLink;
     cancelBtn.textContent = t.cancelLink;
     if(mode === 'setup'){
@@ -1855,7 +1865,7 @@ calc();
       submitBtn.textContent = t.changeBtn;
     }else{
       titleEl.textContent = t.unlockTitle;
-      subEl.textContent = t.unlockSub;
+      subEl.textContent = t.unlockSubAccount;
       passEl.placeholder = t.unlockPh;
       submitBtn.textContent = t.unlockBtn;
     }
@@ -1865,12 +1875,14 @@ calc();
 
 
   function hasPass(){try{return !!localStorage.getItem(KEY)}catch{return false}}
-  function clearFields(){oldEl.value='';passEl.value='';confEl.value='';errEl.textContent=''}
+  function getAccount(){try{return (localStorage.getItem(ACCOUNT_KEY)||'').trim()}catch{return ''}}
+  function clearFields(){accountEl.value='';oldEl.value='';passEl.value='';confEl.value='';errEl.textContent=''}
   function setMode(m){
     mode=m;clearFields();
     if(m==='setup'){
       titleEl.textContent='🔐 নতুন PIN সেট করুন';
-      subEl.textContent='শুধু এই ব্রাউজার ও ডিভাইসে ব্যবহার করার জন্য ৪-৮ সংখ্যার PIN দিন';
+      subEl.textContent='অ্যাকাউন্টের নাম ও ৪-৮ সংখ্যার PIN দিন';
+      accountWrap.hidden=false;accountEl.required=true;
       oldWrap.hidden=true;oldEl.required=false;
       confWrap.hidden=false;confEl.required=true;
       passEl.placeholder='নতুন PIN লিখুন';
@@ -1880,6 +1892,7 @@ calc();
     }else if(m==='change'){
       titleEl.textContent='🔑 PIN পরিবর্তন';
       subEl.textContent='বর্তমান এবং নতুন ৪-৮ সংখ্যার PIN লিখুন';
+      accountWrap.hidden=true;accountEl.required=false;
       oldWrap.hidden=false;oldEl.required=true;
       confWrap.hidden=false;confEl.required=true;
       passEl.placeholder='নতুন PIN লিখুন';
@@ -1888,7 +1901,10 @@ calc();
       cancelBtn.hidden=false;
     }else{
       titleEl.textContent='🔒 হিসাব খাতা লক';
-      subEl.textContent='এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন';
+      subEl.textContent='অ্যাকাউন্টের নাম ও PIN দিয়ে হিসাব খাতা খুলুন';
+      accountWrap.hidden=false;
+      accountEl.required=true;
+      if(getAccount())accountEl.value=getAccount();
       oldWrap.hidden=true;oldEl.required=false;
       confWrap.hidden=true;confEl.required=false;
       passEl.placeholder='PIN লিখুন';
@@ -1905,7 +1921,8 @@ calc();
   }
   function syncSettingsUI(){
     const active=hasPass();
-    $('authStatus').textContent=active?'এই ডিভাইসের PIN লক সক্রিয় আছে':'PIN লক বর্তমানে বন্ধ আছে';
+    const account=getAccount();
+    $('authStatus').textContent=active?(account?'অ্যাকাউন্ট '+account+' ও PIN লক সক্রিয় আছে':'এই ডিভাইসের PIN লক সক্রিয় আছে'):'PIN লক বর্তমানে বন্ধ আছে';
     $('authDisableBtn').disabled=!active;
   }
 
@@ -1924,9 +1941,12 @@ calc();
     errEl.textContent='';
     const pass=passEl.value;
     if(mode==='setup'){
+      const account=accountEl.value.trim();
+      if(account.length<2){errEl.textContent='অ্যাকাউন্টের নাম কমপক্ষে ২ অক্ষরের হতে হবে';return}
       if(!/^\d{4,8}$/.test(pass)){errEl.textContent='PIN অবশ্যই ৪-৮ সংখ্যার হতে হবে';return}
       if(pass!==confEl.value){errEl.textContent='দুটি PIN মেলেনি';return}
       createDeviceBinding();
+      localStorage.setItem(ACCOUNT_KEY,account);
       localStorage.setItem(KEY,await hashPass(pass));
       markBrowserUnlocked();
       lockEl.hidden=true;syncSettingsUI();toast('এই ডিভাইসের জন্য PIN সেট হয়েছে ✅');return;
@@ -1941,7 +1961,15 @@ calc();
       lockEl.hidden=true;syncSettingsUI();toast('PIN পরিবর্তন হয়েছে ✅');return;
     }
     const saved=localStorage.getItem(KEY);
+    const account=getAccount();
+    const enteredAccount=accountEl.value.trim();
+    if(account&&enteredAccount.toLocaleLowerCase('bn-BD')!==account.toLocaleLowerCase('bn-BD')){
+      errEl.textContent='অ্যাকাউন্টের নাম মেলেনি';
+      accountEl.select();
+      return;
+    }
     if(await hashPass(pass)===saved){
+      if(!account&&enteredAccount.length>=2)localStorage.setItem(ACCOUNT_KEY,enteredAccount);
       markBrowserUnlocked();
       lockEl.hidden=true;clearFields();toast('স্বাগতম! হিসাব খাতা খোলা হয়েছে');
     }else{
@@ -1961,6 +1989,7 @@ calc();
     if(await hashPass(cur)!==localStorage.getItem(KEY)){alert('ভুল পাসওয়ার্ড!');return}
     if(confirm('PIN লক বন্ধ করে দেবেন?')){
       localStorage.removeItem(KEY);
+      localStorage.removeItem(ACCOUNT_KEY);
       localStorage.removeItem(DEVICE_KEY);
       lockThisBrowser();
       syncSettingsUI();toast('PIN লক বন্ধ করা হয়েছে');
