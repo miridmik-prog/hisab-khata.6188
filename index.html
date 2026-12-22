@@ -846,6 +846,52 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
       </div>
     </div>
 
+    <h2 style="margin-top:18px">🗑️ কাস্টমার ডাটা পরিষ্কার</h2>
+    <div style="background:var(--due-soft);border:1px solid var(--due);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div>
+        <b style="color:var(--due)">সব কাস্টমার স্থায়ীভাবে মুছে দিন</b>
+        <div style="font-size:13.5px;color:var(--muted)">শুধু গ্রাহকের হিসাব মুছে যাবে। খরচ, নগদ বিক্রি এবং দোকানের দেনা থাকবে।</div>
+      </div>
+      <button type="button" class="danger" id="deleteAllCustomers">🗑️ সব কাস্টমার মুছুন</button>
+    </div>
+
+    <h2 style="margin-top:18px">🐙 GitHub ডাটা ব্যাকআপ</h2>
+    <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:12px;padding:14px;display:grid;gap:12px">
+      <div style="font-size:13.5px;color:var(--muted)">
+        GitHub রিপোজিটরিতে সকল কাস্টমার, খরচ, বিক্রি ও দোকানের দেনা ব্যাকআপ করুন। Personal Access Token শুধুমাত্র এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে।
+        <br><b style="color:var(--due)">সতর্কতা:</b> Repository public হলে ডাটা ফাইলও public-এ দেখা যাবে।
+      </div>
+      <div class="fgrid">
+        <label>GitHub Owner
+          <input id="githubOwner" type="text" value="miridmik-prog" placeholder="miridmik-prog">
+        </label>
+        <label>Repository
+          <input id="githubRepo" type="text" value="hisab-khata.6188" placeholder="hisab-khata.6188">
+        </label>
+        <label>Branch
+          <input id="githubBranch" type="text" value="sohagatrai.6188.com" placeholder="main">
+        </label>
+        <label>ডাটা ফাইল
+          <input id="githubFile" type="text" value="hisab-khata-data.json" placeholder="hisab-khata-data.json">
+        </label>
+        <label class="full">GitHub Personal Access Token
+          <input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_...">
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <button type="button" class="alt" id="githubSaveCfg">💾 GitHub সেটিংস সেভ করুন</button>
+        <button type="button" id="githubSyncNow">🐙 GitHub-এ সকল ডাটা সেভ করুন</button>
+        <button type="button" class="alt" id="githubRestoreBtn">📥 GitHub থেকে ডাটা আনুন</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0">
+          <input type="checkbox" id="githubAuto" style="width:auto;margin:0">
+          <span>ডাটা সেভ করার সাথে সাথে GitHub অটো-সিঙ্ক</span>
+        </label>
+      </div>
+      <div id="githubStatus" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:13.5px;font-weight:500">
+        অবস্থা: GitHub সেটিংস যুক্ত করা হয়নি।
+      </div>
+    </div>
+
     <h2 style="margin-top:18px">☁️ Google Drive (১৫ জিবি) ক্লাউড ব্যাকআপ ও অটো-সিঙ্ক</h2>
     <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:14px;display:grid;gap:12px">
       <div style="font-size:13.5px;color:var(--muted)">
@@ -943,7 +989,7 @@ function load(){
 function save(r,done,msg='সংরক্ষিত হয়েছে ✅'){
   const t=db.transaction('c','readwrite');
   t.objectStore('c').put(r);
-  t.oncomplete=()=>{load();if(msg)toast(msg);done&&done()};
+  t.oncomplete=()=>{load();if(msg)toast(msg);done&&done();if(typeof window.githubBackup==='function')window.githubBackup(true,false)};
   t.onabort=()=>alert('সংরক্ষণ হয়নি। ডিভাইসে জায়গা আছে কিনা দেখুন।');
 }
 const o=indexedDB.open('hisabpati',1);
@@ -1555,6 +1601,178 @@ if($('syncManualImp')) $('syncManualImp').onchange = e => {
     e.target.value = '';
   });
 };
+
+if($('deleteAllCustomers')) $('deleteAllCustomers').onclick = () => {
+  if(!rows.length){
+    alert('কাস্টমার লিস্টে মুছে ফেলার মতো কোনো কাস্টমার নেই।');
+    return;
+  }
+  if(!confirm(`সবগুলো ${bn(rows.length)} জন কাস্টমার এবং তাদের হিসাব স্থায়ীভাবে মুছে ফেলবেন? খরচ ও দোকানের দেনা থাকবে।`))return;
+  if(!confirm('শেষ নিশ্চিতকরণ: এই কাজটি Undo করা যাবে না।'))return;
+  const tx=db.transaction('c','readwrite');
+  const st=tx.objectStore('c');
+  rows.forEach(r=>st.delete(r.id));
+  tx.oncomplete=()=>{
+    sel=null;
+    try{localStorage.removeItem('hp_sl')}catch{}
+    load();
+    toast('সব কাস্টমার এবং তাদের হিসাব মুছে ফেলা হয়েছে');
+    if(typeof window.githubBackup==='function')window.githubBackup(true,false);
+  };
+  tx.onerror=()=>alert('কাস্টমার ডাটা মুছে ফেলা যায়নি। আবার চেষ্টা করুন।');
+};
+
+/* GitHub full-data backup */
+(function(){
+  const KEY_OWNER='hp_github_owner';
+  const KEY_REPO='hp_github_repo';
+  const KEY_BRANCH='hp_github_branch';
+  const KEY_FILE='hp_github_file';
+  const KEY_TOKEN='hp_github_token';
+  const KEY_AUTO='hp_github_auto';
+  let syncing=false;
+
+  function setStatus(msg){
+    if($('githubStatus'))$('githubStatus').textContent=msg;
+  }
+  function cfg(){
+    return {
+      owner:($('githubOwner')?.value.trim()||''),
+      repo:($('githubRepo')?.value.trim()||''),
+      branch:($('githubBranch')?.value.trim()||'main'),
+      file:($('githubFile')?.value.trim()||'hisab-khata-data.json'),
+      token:($('githubToken')?.value.trim()||'')
+    };
+  }
+  function loadCfg(){
+    if($('githubOwner'))$('githubOwner').value=localStorage.getItem(KEY_OWNER)||'miridmik-prog';
+    if($('githubRepo'))$('githubRepo').value=localStorage.getItem(KEY_REPO)||'hisab-khata.6188';
+    if($('githubBranch'))$('githubBranch').value=localStorage.getItem(KEY_BRANCH)||'sohagatrai.6188.com';
+    if($('githubFile'))$('githubFile').value=localStorage.getItem(KEY_FILE)||'hisab-khata-data.json';
+    if($('githubToken'))$('githubToken').value=localStorage.getItem(KEY_TOKEN)||'';
+    if($('githubAuto'))$('githubAuto').checked=localStorage.getItem(KEY_AUTO)==='1';
+    setStatus(localStorage.getItem(KEY_OWNER)?'অবস্থা: GitHub সেটিংস লোড হয়েছে।':'অবস্থা: GitHub সেটিংস যুক্ত করা হয়নি।');
+  }
+  function saveCfg(showToast){
+    const c=cfg();
+    try{
+      localStorage.setItem(KEY_OWNER,c.owner);
+      localStorage.setItem(KEY_REPO,c.repo);
+      localStorage.setItem(KEY_BRANCH,c.branch);
+      localStorage.setItem(KEY_FILE,c.file);
+      localStorage.setItem(KEY_TOKEN,c.token);
+      localStorage.setItem(KEY_AUTO,$('githubAuto')?.checked?'1':'0');
+    }catch{}
+    setStatus('অবস্থা: GitHub সেটিংস এই ব্রাউজারে সেভ হয়েছে।');
+    if(showToast)toast('GitHub সেটিংস সেভ হয়েছে ✅');
+  }
+  function encodeUtf8(str){
+    const bytes=new TextEncoder().encode(str);
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(binary);
+  }
+  function decodeUtf8(base64){
+    const binary=atob(String(base64||'').replace(/\n/g,''));
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function headers(c){
+    return {
+      'Accept':'application/vnd.github+json',
+      'Authorization':'Bearer '+c.token,
+      'X-GitHub-Api-Version':'2022-11-28',
+      'Content-Type':'application/json'
+    };
+  }
+  function validateConfig(c){
+    if(!c.owner||!c.repo||!c.branch||!c.file||!c.token){
+      alert('GitHub Owner, Repository, Branch, ফাইলের নাম এবং Personal Access Token দিন।');
+      return false;
+    }
+    return true;
+  }
+
+  async function githubBackup(isAuto=false,manual=false){
+    const c=cfg();
+    if(!c.token){
+      if(manual)alert('প্রথমে GitHub Personal Access Token দিন এবং সেটিংস সেভ করুন।');
+      return;
+    }
+    if(!validateConfig(c)){
+      if(!manual)return;
+      return;
+    }
+    if(isAuto&&!$('githubAuto')?.checked)return;
+    if(syncing)return;
+    const payload={schema:'hisab-khata-full-data',updatedAt:new Date().toISOString(),data:(rows||[]).concat(exps||[])};
+    const api=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.file.split('/').map(encodeURIComponent).join('/')}`;
+    syncing=true;
+    setStatus('অবস্থা: GitHub-এ সকল ডাটা সেভ হচ্ছে...');
+    try{
+      let sha='';
+      const getRes=await fetch(`${api}?ref=${encodeURIComponent(c.branch)}`,{headers:headers(c)});
+      if(getRes.ok){const old=await getRes.json();sha=old.sha||''}
+      else if(getRes.status!==404)throw new Error('GitHub file read failed');
+      const putRes=await fetch(api,{
+        method:'PUT',
+        headers:headers(c),
+        body:JSON.stringify({
+          message:'Backup Hisab Khata data',
+          content:encodeUtf8(JSON.stringify(payload,null,2)),
+          branch:c.branch,
+          ...(sha?{sha}:{})
+        })
+      });
+      if(!putRes.ok){
+        const err=await putRes.text();
+        throw new Error(err||'GitHub backup failed');
+      }
+      setStatus(`অবস্থা: GitHub-এ সকল ডাটা সেভ হয়েছে (${new Date().toLocaleTimeString('bn-BD')})`);
+      if(manual)toast('GitHub-এ সকল ডাটা সেভ হয়েছে ✅');
+    }catch(err){
+      setStatus('অবস্থা: GitHub সেভে সমস্যা হয়েছে। Token-এর repo write permission যাচাই করুন।');
+      if(manual)alert('GitHub-এ ডাটা সেভ করা যায়নি। Repository, Branch এবং Token অনুমতি যাচাই করুন।');
+    }finally{
+      syncing=false;
+    }
+  }
+
+  async function githubRestore(){
+    const c=cfg();
+    if(!validateConfig(c))return;
+    const api=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.file.split('/').map(encodeURIComponent).join('/')}`;
+    setStatus('অবস্থা: GitHub থেকে ডাটা আন হচ্ছে...');
+    try{
+      const res=await fetch(`${api}?ref=${encodeURIComponent(c.branch)}`,{headers:headers(c)});
+      if(!res.ok)throw new Error('not found');
+      const file=await res.json();
+      const parsed=JSON.parse(decodeUtf8(file.content));
+      const data=Array.isArray(parsed)?parsed:(Array.isArray(parsed.data)?parsed.data:null);
+      if(!data||!data.every(r=>r&&r.id&&Array.isArray(r.pay)))throw new Error('invalid');
+      if(!confirm(`GitHub থেকে ${bn(data.length)}টি এন্ট্রি পাওয়া গেছে। বর্তমান ডাটা বদলে GitHub ডাটা দিয়ে পুরোপুরি রিস্টোর করবেন?`))return;
+      const tx=db.transaction('c','readwrite');
+      const st=tx.objectStore('c');
+      st.clear();
+      tx.oncomplete=()=>{
+        const putTx=db.transaction('c','readwrite');
+        const putSt=putTx.objectStore('c');
+        data.forEach(r=>putSt.put(r));
+        putTx.oncomplete=()=>{sel=null;load();setStatus('অবস্থা: GitHub থেকে সকল ডাটা রিস্টোর হয়েছে।');toast('GitHub ডাটা রিস্টোর হয়েছে ✅')};
+      };
+    }catch{
+      setStatus('অবস্থা: GitHub থেকে ডাটা আনতে সমস্যা হয়েছে।');
+      alert('GitHub ডাটা ফাইল পাওয়া যায়নি বা সঠিক নয়।');
+    }
+  }
+
+  loadCfg();
+  if($('githubSaveCfg'))$('githubSaveCfg').onclick=()=>saveCfg(true);
+  if($('githubSyncNow'))$('githubSyncNow').onclick=()=>{saveCfg(false);githubBackup(false,true)};
+  if($('githubRestoreBtn'))$('githubRestoreBtn').onclick=()=>{saveCfg(false);githubRestore()};
+  if($('githubAuto'))$('githubAuto').onchange=()=>saveCfg(false);
+  window.githubBackup=githubBackup;
+})();
 
 /* PDF Engine */
 function savePDF(pages,name){
