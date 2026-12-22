@@ -804,144 +804,6 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
     <div id="bl"></div>
   </section>
 
-  <!-- 9. File Import/Export & Hard Disk / Mobile Storage Sync -->
-  <section id="syncbox" hidden>
-    <h2>৯. ফাইল আপলোড/ডাউনলোড ও হার্ডডিস্ক ব্যাকআপ সিঙ্ক</h2>
-
-    <div class="io-columns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px">
-      <div class="io-col upload-col">
-        <div class="io-col-title">📊 এক্সেল আপলোড</div>
-        <div class="io-col-sub">Excel (.xlsx, .xls) বা CSV ফাইল থেকে একসাথে কাস্টমার যোগ করুন।</div>
-        <label class="file-btn" style="width:100%" title="Excel বা CSV ফাইল আপলোড করুন">
-          📤 এক্সেল আপলোড
-          <input type="file" id="excelImp" accept=".xlsx,.xls,.csv">
-        </label>
-        <button type="button" class="alt sm" id="sampleXlsx" style="width:100%">📋 নমুনা ফাইল (.xlsx)</button>
-      </div>
-
-      <div class="io-col download-col">
-        <div class="io-col-title">📥 এক্সেল ডাউনলোড</div>
-        <div class="io-col-sub">কাস্টমার লিস্ট Excel বা CSV ফরমেটে ডাউনলোড করুন।</div>
-        <button type="button" class="sm" id="listxlsx" style="width:100%">📊 Excel (.xlsx)</button>
-        <button type="button" class="alt sm" id="listcsv" style="width:100%">📥 CSV ডাউনলোড</button>
-      </div>
-
-      <div class="io-col upload-col" style="border-top-color:var(--due)">
-        <div class="io-col-title">📄 PDF আপলোড</div>
-        <div class="io-col-sub">কাস্টমার লিস্টের PDF ফাইল সংরক্ষণ ও দেখতে আপলোড করুন।</div>
-        <label class="file-btn alt" style="width:100%" title="PDF ফাইল আপলোড করুন">
-          📤 PDF আপলোড
-          <input type="file" id="pdfImp" accept=".pdf,application/pdf">
-        </label>
-        <div id="pdfImpStatus" style="font-size:12px;color:var(--muted)"></div>
-      </div>
-
-      <div class="io-col download-col" style="border-top-color:var(--ok)">
-        <div class="io-col-title">⬇️ PDF ডাউনলোড</div>
-        <div class="io-col-sub">বর্তমান কাস্টমার লিস্ট PDF আকারে ডাউনলোড করুন।</div>
-        <button type="button" class="sm" id="listpdf" style="width:100%">📄 PDF লিস্ট ডাউনলোড</button>
-      </div>
-    </div>
-
-    <h2>💾 ল্যাপটপ হার্ডডিস্ক / মোবাইল স্টোরেজের সাথে অটো-কানেক্ট ব্যাকআপ</h2>
-    <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--main);border-radius:12px;padding:14px;display:grid;gap:12px">
-      <div style="font-size:14px;color:var(--muted)">
-        <b>কীভাবে কাজ করে:</b> কম্পিউটার/ল্যাপটপের Chrome বা Edge ব্রাউজার থেকে আপনার হার্ডডিস্কের যেকোনো ফোল্ডারে একটি ফাইল যুক্ত করুন — প্রতিবার নতুন হিসাব সেভ করলেই সেটি স্বয়ংক্রিয়ভাবে আপনার হার্ডডিস্কে সেভ হয়ে যাবে। আর মোবাইল/অন্য ডিভাইসের জন্য নিচের এক-ক্লিক ব্যাকআপ/রিস্টোর ব্যবহার করুন।
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <button type="button" id="syncConnectBtn">🔗 হার্ডডিস্কের সাথে কানেক্ট করুন</button>
-        <button type="button" class="alt" id="syncNowBtn">🔄 এখনই ব্যাকআপ সেভ করুন</button>
-        <button type="button" class="danger-alt sm" id="syncDisconnectBtn" hidden>ডিসকানেক্ট</button>
-      </div>
-      <div id="syncStatus" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:14px;font-weight:500">
-        অবস্থা: হার্ডডিস্ক ফাইল এখনো কানেক্ট করা হয়নি।
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:10px">
-        <button type="button" class="alt" id="syncManualExp">⬇️ মোবাইল/পিসিতে ব্যাকআপ (.json)</button>
-        <label class="file-btn alt" style="cursor:pointer">
-          ⬆️ ব্যাকআপ ফাইল রিস্টোর করুন
-          <input type="file" id="syncManualImp" accept=".json,.txt">
-        </label>
-      </div>
-    </div>
-
-    <h2 style="margin-top:18px">🗑️ কাস্টমার ডাটা পরিষ্কার</h2>
-    <div style="background:var(--due-soft);border:1px solid var(--due);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-      <div>
-        <b style="color:var(--due)">সব কাস্টমার স্থায়ীভাবে মুছে দিন</b>
-        <div style="font-size:13.5px;color:var(--muted)">শুধু গ্রাহকের হিসাব মুছে যাবে। খরচ, নগদ বিক্রি এবং দোকানের দেনা থাকবে।</div>
-      </div>
-      <button type="button" class="danger" id="deleteAllCustomers">🗑️ সব কাস্টমার মুছুন</button>
-    </div>
-
-    <h2 style="margin-top:18px">🐙 GitHub ডাটা ব্যাকআপ</h2>
-    <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:12px;padding:14px;display:grid;gap:12px">
-      <div style="font-size:13.5px;color:var(--muted)">
-        GitHub রিপোজিটরিতে সকল কাস্টমার, খরচ, বিক্রি ও দোকানের দেনা ব্যাকআপ করুন। Personal Access Token এই ট্যাবের session-এ থাকবে এবং ব্রাউজার বন্ধ হলে মুছে যাবে।
-        <br><b style="color:var(--due)">সতর্কতা:</b> Repository public হলে ডাটা ফাইলও public-এ দেখা যাবে।
-      </div>
-      <div class="fgrid">
-        <label>GitHub Owner
-          <input id="githubOwner" type="text" value="miridmik-prog" placeholder="miridmik-prog">
-        </label>
-        <label>Repository
-          <input id="githubRepo" type="text" value="hisab-khata.6188" placeholder="hisab-khata.6188">
-        </label>
-        <label>Branch
-          <input id="githubBranch" type="text" value="sohagatrai.6188.com" placeholder="main">
-        </label>
-        <label>ডাটা ফাইল
-          <input id="githubFile" type="text" value="hisab-khata-data.json" placeholder="hisab-khata-data.json">
-        </label>
-        <label class="full">GitHub Personal Access Token
-          <input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_...">
-        </label>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <button type="button" class="alt" id="githubSaveCfg">💾 GitHub সেটিংস সেভ করুন</button>
-        <button type="button" id="githubSyncNow">🐙 GitHub-এ সকল ডাটা সেভ করুন</button>
-        <button type="button" class="alt" id="githubRestoreBtn">📥 GitHub থেকে ডাটা আনুন</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;margin:0">
-          <input type="checkbox" id="githubAuto" style="width:auto;margin:0">
-          <span>ডাটা সেভ করার সাথে সাথে GitHub অটো-সিঙ্ক</span>
-        </label>
-      </div>
-      <div id="githubStatus" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:13.5px;font-weight:500">
-        অবস্থা: GitHub সেটিংস যুক্ত করা হয়নি।
-      </div>
-    </div>
-
-    <h2 style="margin-top:18px">☁️ Google Drive (১৫ জিবি) ক্লাউড ব্যাকআপ ও অটো-সিঙ্ক</h2>
-    <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:14px;display:grid;gap:12px">
-      <div style="font-size:13.5px;color:var(--muted)">
-        Google Apps Script Web App Webhook URL ও ঐচ্ছিক Secret Token সেভ করে রাখুন। নতুন হিসাব সংরক্ষণ করলে বা <b>☁️ Drive-এ সিঙ্ক</b> চাপলে সর্বশেষ ব্যাকআপ আপনার Google Drive ফোল্ডারে আপডেট হবে।
-      </div>
-      <div class="fgrid">
-        <label class="full">Google Apps Script Webhook URL
-          <input id="gdriveUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-        </label>
-        <label>Secret Token (ঐচ্ছিক)
-          <input id="gdriveToken" type="password" placeholder="টোকেন থাকলে লিখুন">
-        </label>
-        <label>ফাইলের নাম (.json)
-          <input id="gdriveFile" type="text" value="hisab-khata-latest.json" placeholder="hisab-khata-latest.json">
-        </label>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <button type="button" class="alt" id="gdriveSaveCfg">💾 সেটিংস সেভ করুন</button>
-        <button type="button" id="gdriveSyncNow">☁️ Drive-এ সিঙ্ক</button>
-        <button type="button" class="alt" id="gdriveRestoreBtn">📥 Drive থেকে রিস্টোর</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
-          <input type="checkbox" id="gdriveAuto" style="width:auto;margin:0">
-          <span>সেভ করার সাথে সাথে অটো-ক্লাউড সিঙ্ক</span>
-        </label>
-      </div>
-      <div id="gdriveStatus" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:13.5px;font-weight:500">
-        অবস্থা: Google Drive Webhook URL সেট করা হয়নি।
-      </div>
-    </div>
-
-  </section>
 
 </div>
 
@@ -2137,8 +1999,6 @@ calc();
       dueLabel: 'Customers with Due',
       modeNew: 'New Customer Entry',
       newFab: '+ New Customer',
-      syncHeading: '9. File Import/Export & Hard Disk Backup Sync',
-      syncSubHeading: 'Auto-Connect Backup with Laptop Hard Disk / Mobile Storage',
       connectBtn: '🔗 Connect to Hard Disk',
       syncNowBtn: '🔄 Save Backup Now',
       disconnectBtn: 'Disconnect',
@@ -2170,8 +2030,6 @@ calc();
       dueLabel: 'বাকিদার গ্রাহক',
       modeNew: 'নতুন গ্রাহকের তথ্য',
       newFab: '+ নতুন গ্রাহক',
-      syncHeading: '৯. ফাইল আপলোড/ডাউনলোড ও হার্ডডিস্ক ব্যাকআপ সিঙ্ক',
-      syncSubHeading: 'ল্যাপটপ হার্ডডিস্ক / মোবাইল স্টোরেজের সাথে অটো-কানেক্ট ব্যাকআপ',
       connectBtn: '🔗 হার্ডডিস্কের সাথে কানেক্ট করুন',
       syncNowBtn: '🔄 এখনই ব্যাকআপ সেভ করুন',
       disconnectBtn: 'ডিসকানেক্ট',
@@ -2207,9 +2065,6 @@ calc();
     if(heroSpan) heroSpan.textContent = d.dueLabel;
     if($('mode') && !edit) $('mode').textContent = d.modeNew;
     if($('new')) $('new').textContent = d.newFab;
-    const syncH2s = document.querySelectorAll('#syncbox h2');
-    if(syncH2s[0]) syncH2s[0].textContent = d.syncHeading;
-    if(syncH2s[1]) syncH2s[1].textContent = d.syncSubHeading;
     if($('syncConnectBtn')) $('syncConnectBtn').textContent = d.connectBtn;
     if($('syncNowBtn')) $('syncNowBtn').textContent = d.syncNowBtn;
     if($('syncDisconnectBtn')) $('syncDisconnectBtn').textContent = d.disconnectBtn;

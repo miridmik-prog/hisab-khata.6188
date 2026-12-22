@@ -1,4 +1,4 @@
-const CACHE='hisab-khata-v1';
+const CACHE='hisab-khata-v2';
 const APP_SHELL=['./','./index.html','./index.html.html','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install',event=>{
