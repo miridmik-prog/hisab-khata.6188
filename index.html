@@ -1970,7 +1970,7 @@ calc();
 
   function loadCfg(){
     try{
-      if($('gdriveUrl')) $('gdriveUrl').value = localStorage.getItem(CFG_URL) || '';
+      if($('gdriveUrl')) $('gdriveUrl').value = localStorage.getItem(CFG_URL) || 'https://script.google.com/macros/s/AKfycbwuF8-EW5qVfmFJ8dVEtWV9GN7b8D6EYaQ7PXK9hE7wWxlHMVRu7DkcluuRgXAQ6vEu/exec';
       if($('gdriveToken')) $('gdriveToken').value = localStorage.getItem(CFG_TOK) || '';
       if($('gdriveFile')) $('gdriveFile').value = localStorage.getItem(CFG_FILE) || 'hisab-khata-latest.json';
       if($('gdriveAuto')) $('gdriveAuto').checked = localStorage.getItem(CFG_AUTO) === '1';
