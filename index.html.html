@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="কাস্টমার হিসাব, বকেয়া, খরচ, বিক্রি এবং দোকানের দেনা ব্যবস্থাপনা সফটওয়্যার">
+<meta name="application-name" content="Hisab Khata">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>মা কম্পিউটার এন্ড অনলাইন নাগরিক সেবা — হিসাব খাতা</title>
 <meta name="theme-color" content="#0b4d3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -53,6 +60,17 @@ body{
   font:15.5px/1.6 "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;
   padding-bottom:92px;
 }
+.skip-link{
+  position:absolute;
+  left:12px;
+  top:-80px;
+  z-index:200;
+  background:#fff;
+  color:#14231e;
+  padding:8px 12px;
+  border-radius:8px;
+}
+.skip-link:focus{top:12px}
 header{
   background:linear-gradient(135deg,var(--head) 0%,#0f634f 100%);
   color:#fff;
@@ -591,6 +609,7 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">মূল কন্টেন্টে যান</a>
 
 <!-- User Password Lock Overlay -->
 <div id="authLock" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -626,6 +645,7 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
 
 <header>
   <div class="top-actions">
+    <button type="button" class="icon-btn" id="installBtn" hidden title="অ্যাপটি ডিভাইসে ইনস্টল করুন">⬇️ ইনস্টল</button>
     <button type="button" class="icon-btn" id="siteLangBtn" title="Switch Language / ভাষা পরিবর্তন">🌐 EN</button>
     <button type="button" class="icon-btn" id="themeBtn" title="ডার্ক/লাইট মোড">🌙 মোড</button>
     <button type="button" class="icon-btn" id="lockBtn" title="সফটওয়্যার লক করুন">🔒 লক</button>
@@ -644,10 +664,9 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
   <button type="button" id="t7">৬. দোকানের দেনা</button>
   <button type="button" id="t5">৭. রিপোর্ট ও ব্যাকআপ</button>
   <button type="button" id="t8">৮. ক্যাশ বই</button>
-  <button type="button" id="t9">৯. ফাইল ও সিঙ্ক</button>
 </nav>
 
-<div class="wrap">
+<div class="wrap" id="mainContent">
   <!-- KPI Cards -->
   <div class="core">
     <div class="kpi"><span>মোট চুক্তি</span><b id="cT">০ টাকা</b></div>
@@ -858,7 +877,7 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
     <h2 style="margin-top:18px">🐙 GitHub ডাটা ব্যাকআপ</h2>
     <div style="background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--head);border-radius:12px;padding:14px;display:grid;gap:12px">
       <div style="font-size:13.5px;color:var(--muted)">
-        GitHub রিপোজিটরিতে সকল কাস্টমার, খরচ, বিক্রি ও দোকানের দেনা ব্যাকআপ করুন। Personal Access Token শুধুমাত্র এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে।
+        GitHub রিপোজিটরিতে সকল কাস্টমার, খরচ, বিক্রি ও দোকানের দেনা ব্যাকআপ করুন। Personal Access Token এই ট্যাবের session-এ থাকবে এবং ব্রাউজার বন্ধ হলে মুছে যাবে।
         <br><b style="color:var(--due)">সতর্কতা:</b> Repository public হলে ডাটা ফাইলও public-এ দেখা যাবে।
       </div>
       <div class="fgrid">
@@ -1031,20 +1050,19 @@ function tab(n){
   $('expbox').hidden=![4,6,7].includes(n);
   $('repbox').hidden=n!==5;
   $('bookbox').hidden=n!==8;
-  $('syncbox').hidden=n!==9;
   $('only').checked=n===3;
   $('listTitle').textContent=n===3?'বাকির হিসাব (বাকিদার গ্রাহক)':'সকল কাস্টমার লিস্ট';
   $('xh').textContent={exp:'খরচের খাতা',sale:'নগদ বিক্রি (ছোট কাজ / খুচরা)',owe:'দোকানের দেনা (মহাজন / সাপ্লায়ার)'}[kind];
   $('xc').innerHTML=catOpts[kind].map(c=>`<option>${c}</option>`).join('');
   $('xd').value=isoNow();
   $('xf').reset();$('xd').value=isoNow();
-  for(const i of[1,2,3,4,5,6,7,8,9]){
+  for(const i of[1,2,3,4,5,6,7,8]){
     if(i===n)$('t'+i).setAttribute('aria-current','page');
     else $('t'+i).removeAttribute('aria-current');
   }
   draw();
 }
-[1,2,3,4,5,6,7,8,9].forEach(i=>$('t'+i).onclick=()=>tab(i));
+[1,2,3,4,5,6,7,8].forEach(i=>$('t'+i).onclick=()=>tab(i));
 $('new').onclick=()=>{tab(1);reset();$('f').scrollIntoView({behavior:'smooth'});$('name').focus({preventScroll:true})};
 
 /* Main Render */
@@ -1649,8 +1667,9 @@ if($('deleteAllCustomers')) $('deleteAllCustomers').onclick = () => {
     if($('githubRepo'))$('githubRepo').value=localStorage.getItem(KEY_REPO)||'hisab-khata.6188';
     if($('githubBranch'))$('githubBranch').value=localStorage.getItem(KEY_BRANCH)||'sohagatrai.6188.com';
     if($('githubFile'))$('githubFile').value=localStorage.getItem(KEY_FILE)||'hisab-khata-data.json';
-    if($('githubToken'))$('githubToken').value=localStorage.getItem(KEY_TOKEN)||'';
+    if($('githubToken'))$('githubToken').value=sessionStorage.getItem(KEY_TOKEN)||'';
     if($('githubAuto'))$('githubAuto').checked=localStorage.getItem(KEY_AUTO)==='1';
+    try{localStorage.removeItem(KEY_TOKEN)}catch{}
     setStatus(localStorage.getItem(KEY_OWNER)?'অবস্থা: GitHub সেটিংস লোড হয়েছে।':'অবস্থা: GitHub সেটিংস যুক্ত করা হয়নি।');
   }
   function saveCfg(showToast){
@@ -1660,7 +1679,7 @@ if($('deleteAllCustomers')) $('deleteAllCustomers').onclick = () => {
       localStorage.setItem(KEY_REPO,c.repo);
       localStorage.setItem(KEY_BRANCH,c.branch);
       localStorage.setItem(KEY_FILE,c.file);
-      localStorage.setItem(KEY_TOKEN,c.token);
+      sessionStorage.setItem(KEY_TOKEN,c.token);
       localStorage.setItem(KEY_AUTO,$('githubAuto')?.checked?'1':'0');
     }catch{}
     setStatus('অবস্থা: GitHub সেটিংস এই ব্রাউজারে সেভ হয়েছে।');
@@ -2110,7 +2129,6 @@ calc();
       t7: '6. Shop Debts',
       t5: '7. Reports & Backup',
       t8: '8. Cash Book',
-      t9: '9. Files & Sync',
       kpiT: 'Total Contract',
       kpiA: 'Advance Paid',
       kpiL: 'Next Deposits',
@@ -2144,7 +2162,6 @@ calc();
       t7: '৬. দোকানের দেনা',
       t5: '৭. রিপোর্ট ও ব্যাকআপ',
       t8: '৮. ক্যাশ বই',
-      t9: '৯. ফাইল ও সিঙ্ক',
       kpiT: 'মোট চুক্তি',
       kpiA: 'অগ্রিম পরিশোধ',
       kpiL: 'পরবর্তী জমা',
@@ -2177,7 +2194,7 @@ calc();
     if(h1) h1.textContent = d.shopTitle;
     if(sub) sub.innerHTML = d.shopSub;
     if(brand) brand.textContent = d.brand;
-    ['t1','t2','t3','t4','t5','t6','t7','t8','t9'].forEach(id => { if($(id)) $(id).textContent = d[id]; });
+    ['t1','t2','t3','t4','t5','t6','t7','t8'].forEach(id => { if($(id)) $(id).textContent = d[id]; });
     const kpis = document.querySelectorAll('.core .kpi span');
     if(kpis.length >= 5){
       kpis[0].textContent = d.kpiT;
@@ -2334,6 +2351,24 @@ calc();
   if($('gdriveAuto')) $('gdriveAuto').onchange = () => saveCfg(false);
   loadCfg();
 })();
+
+/* PWA install and offline support */
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  installPrompt=e;
+  if($('installBtn'))$('installBtn').hidden=false;
+});
+if($('installBtn'))$('installBtn').onclick=async()=>{
+  if(!installPrompt)return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+  $('installBtn').hidden=true;
+};
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
 
 </script>
 </body>

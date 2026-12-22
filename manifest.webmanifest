@@ -1,0 +1,17 @@
+{
+  "name": "মা কম্পিউটার এন্ড অনলাইন নাগরিক সেবা - হিসাব খাতা",
+  "short_name": "হিসাব খাতা",
+  "description": "কাস্টমার, বকেয়া, খরচ ও বিক্রির হিসাব ব্যবস্থাপনা",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f0f4f2",
+  "theme_color": "#0b4d3f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
