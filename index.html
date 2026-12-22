@@ -369,24 +369,33 @@ button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
 .file-btn.alt:hover{background:var(--main-soft)}
 
 /* Table / Rows */
-
-.cust-thumb{
-  width:42px;height:52px;object-fit:cover;border-radius:7px;
-  border:1px solid var(--line);display:block;background:var(--bg);
-}
-.cust-thumb-empty{
-  width:42px;height:52px;border-radius:7px;border:1px dashed var(--line);
-  background:var(--bg);color:var(--muted);display:grid;place-items:center;
-  font-size:18px;
-}
-
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{width:100%;border-collapse:collapse;min-width:760px}
+table{width:100%;border-collapse:collapse;min-width:820px}
 th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{background:var(--bg);font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
 tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--bg)}
 .num{text-align:right;white-space:nowrap}
+.customer-photo{
+  width:48px;
+  height:48px;
+  object-fit:cover;
+  border-radius:50%;
+  border:1px solid var(--line);
+  display:block;
+  background:var(--bg);
+}
+.customer-photo-placeholder{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  display:grid;
+  place-items:center;
+  background:var(--bg);
+  color:var(--muted);
+  font-size:20px;
+}
 .badge{
   display:inline-block;
   font-size:12.5px;
@@ -591,39 +600,27 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
       <button type="button" class="auth-lang-btn" id="langEnBtn">🇬🇧 English</button>
     </div>
     <h2 id="authTitle">🔒 হিসাব খাতা লক</h2>
-    <div class="auth-sub" id="authSub">সফটওয়্যার খুলতে আপনার পাসওয়ার্ড দিন</div>
+    <div class="auth-sub" id="authSub">এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন</div>
     <form id="authForm" class="auth-form" autocomplete="off">
       <div class="auth-field" id="authOldWrap" hidden>
-        <input id="authOld" type="password" placeholder="বর্তমান পাসওয়ার্ড" aria-label="বর্তমান পাসওয়ার্ড">
+        <input id="authOld" type="password" inputmode="numeric" maxlength="8" placeholder="বর্তমান PIN" aria-label="বর্তমান PIN">
         <button type="button" class="auth-eye" data-target="authOld" title="পাসওয়ার্ড দেখুন/লুকান">👁️</button>
       </div>
       <div class="auth-field">
-        <input id="authPass" type="password" placeholder="পাসওয়ার্ড লিখুন" aria-label="পাসওয়ার্ড" required>
+        <input id="authPass" type="password" inputmode="numeric" maxlength="8" placeholder="৪-৮ সংখ্যার PIN লিখুন" aria-label="PIN" required>
         <button type="button" class="auth-eye" data-target="authPass" title="পাসওয়ার্ড দেখুন/লুকান">👁️</button>
       </div>
       <div class="auth-field" id="authConfirmWrap" hidden>
-        <input id="authConfirm" type="password" placeholder="পাসওয়ার্ড পুনরায় লিখুন" aria-label="পাসওয়ার্ড নিশ্চিত করুন">
+        <input id="authConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="PIN পুনরায় লিখুন" aria-label="PIN নিশ্চিত করুন">
         <button type="button" class="auth-eye" data-target="authConfirm" title="পাসওয়ার্ড দেখুন/লুকান">👁️</button>
       </div>
       <div class="auth-err" id="authErr"></div>
       <button type="submit" id="authSubmitBtn">আনলক করুন</button>
     </form>
     <div class="auth-actions">
-      <button type="button" class="auth-link" id="authChangeBtn">পাসওয়ার্ড পরিবর্তন</button>
+      <button type="button" class="auth-link" id="authChangeBtn">PIN পরিবর্তন</button>
       <button type="button" class="auth-link" id="authCancelBtn" hidden>বাতিল</button>
     </div>
-    <div id="deviceLockBox" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);text-align:left;font-size:12.5px;color:var(--muted)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <span><b>🪪 Device ID:</b> <code id="authDeviceId" style="user-select:all">...</code></span>
-        <button type="button" class="auth-link" id="copyDeviceIdBtn" style="font-size:12px">কপি</button>
-      </div>
-      <div id="deviceLockStatus" style="margin-top:4px;font-weight:600"></div>
-      <div id="deviceBindRow" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" hidden>
-        <button type="button" class="alt sm" id="bindThisDeviceBtn" style="flex:1;min-height:32px;font-size:12px">এই ব্রাউজার/আইডি অনুমোদন দিন</button>
-        <button type="button" class="danger-alt sm" id="overrideKeyBtn" style="min-height:32px;font-size:12px">মাস্টার কি</button>
-      </div>
-    </div>
-
   </div>
 </div>
 
@@ -760,28 +757,14 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
       </div>
       <div style="background:var(--bg);padding:12px;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <div>
-          <b>🔐 ইউজার পাসওয়ার্ড সুরক্ষা</b>
-          <div id="authStatus" style="font-size:13.5px;color:var(--muted)">পাসওয়ার্ড সক্রিয় আছে</div>
+          <b>🔐 ডিভাইস ও ব্রাউজার PIN সুরক্ষা</b>
+          <div id="authStatus" style="font-size:13.5px;color:var(--muted)">PIN সক্রিয় আছে</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="alt sm" id="authSetBtn">পাসওয়ার্ড সেট / পরিবর্তন</button>
-          <button type="button" class="danger-alt sm" id="authDisableBtn">পাসওয়ার্ড বন্ধ করুন</button>
+          <button type="button" class="alt sm" id="authSetBtn">PIN সেট / পরিবর্তন</button>
+          <button type="button" class="danger-alt sm" id="authDisableBtn">PIN বন্ধ করুন</button>
         </div>
       </div>
-
-      <div style="background:var(--bg);padding:12px;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-        <div>
-          <b>🪪 অনুমোদিত ডিভাইস / আইডি লক (Single-Device)</b>
-          <div id="devLockSettingStatus" style="font-size:13.5px;color:var(--muted)">অবস্থা যাচাই হচ্ছে...</div>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">বর্তমান Device ID: <code id="settingsDeviceId" style="user-select:all">...</code></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="alt sm" id="devBindCurrentBtn">এই ডিভাইস লক করুন</button>
-          <button type="button" class="alt sm" id="devSetMasterBtn">মাস্টার কি সেট করুন</button>
-          <button type="button" class="danger-alt sm" id="devClearBtn">ডিভাইস লক বন্ধ</button>
-        </div>
-      </div>
-
     </div>
   </section>
 
@@ -1087,12 +1070,9 @@ function draw(){
       <thead><tr><th>ক্রমিক</th><th>ছবি</th><th>নাম</th><th>ঠিকানা</th><th>ফোন</th><th class="num">চুক্তি</th><th class="num">বাকি</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead>
       <tbody>${L.map((r,idx)=>{
         const d=r.total-paidOf(r),late=isLate(r);
-        const thumbHtml = r.photo
-          ? `<img class="cust-thumb" src="${esc(r.photo)}" alt="${esc(r.name||'')}" loading="lazy">`
-          : `<div class="cust-thumb-empty" aria-hidden="true">👤</div>`;
         return `<tr>
           <td><b>${bn(idx+1)}</b></td>
-          <td>${thumbHtml}</td>
+          <td>${r.photo?`<img class="customer-photo" src="${esc(r.photo)}" alt="${esc(r.name)}">`:'<div class="customer-photo-placeholder" title="ছবি নেই" aria-label="ছবি নেই">👤</div>'}</td>
           <td><b>${esc(r.name)}</b></td>
           <td>${esc(r.addr||'-')}</td>
           <td>${esc(r.phone||'-')}</td>
@@ -1684,155 +1664,27 @@ $('rpdf').onclick=async()=>{
 addEventListener('afterprint',()=>document.body.classList.remove('rprint'));
 calc();
 
-
-/* Single-Device / Authorized ID Lock System */
-(function(){
-  const DEV_ID_KEY = 'hp_device_id';
-  const DEV_LOCK_ENABLED_KEY = 'hp_device_lock_enabled';
-  const DEV_ALLOWED_HASH_KEY = 'hp_allowed_device_hash';
-  const DEV_MASTER_HASH_KEY = 'hp_master_override_hash';
-
-  function getOrCreateDeviceId(){
-    try{
-      let id = localStorage.getItem(DEV_ID_KEY);
-      if(!id){
-        const rand = (crypto && crypto.randomUUID) ? crypto.randomUUID().split('-')[0] : Math.random().toString(36).slice(2,10);
-        id = 'HK-' + rand.toUpperCase();
-        localStorage.setItem(DEV_ID_KEY, id);
-      }
-      return id;
-    }catch{
-      return 'HK-TEMP';
-    }
-  }
-
-  async function sha256Hex(str){
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-  }
-
-  async function getDeviceHash(id){
-    return sha256Hex('hp_dev_salt_' + String(id || '').trim().toUpperCase());
-  }
-
-  function isDeviceLockEnabled(){
-    try{ return localStorage.getItem(DEV_LOCK_ENABLED_KEY) === '1'; }catch{ return false; }
-  }
-
-  function getAllowedDeviceHash(){
-    try{ return localStorage.getItem(DEV_ALLOWED_HASH_KEY) || ''; }catch{ return ''; }
-  }
-
-  async function isCurrentDeviceAuthorized(){
-    if(!isDeviceLockEnabled()) return true;
-    const allowed = getAllowedDeviceHash();
-    if(!allowed) return true;
-    const curHash = await getDeviceHash(getOrCreateDeviceId());
-    return curHash === allowed;
-  }
-
-  async function bindCurrentDevice(){
-    const id = getOrCreateDeviceId();
-    const h = await getDeviceHash(id);
-    localStorage.setItem(DEV_ALLOWED_HASH_KEY, h);
-    localStorage.setItem(DEV_LOCK_ENABLED_KEY, '1');
-    await refreshDeviceUI();
-    toast('এই ডিভাইস/আইডি অনুমোদিত হয়েছে ✅');
-  }
-
-  async function setMasterOverrideKey(){
-    const key = prompt('অন্য ব্রাউজার জরুরি খুলতে একটি মাস্টার কি (কমপক্ষে ৬ অক্ষর) লিখুন:');
-    if(key === null) return;
-    if(key.trim().length < 6) return alert('মাস্টার কি কমপক্ষে ৬ অক্ষরের হতে হবে।');
-    const h = await sha256Hex('hp_master_salt_' + key.trim());
-    localStorage.setItem(DEV_MASTER_HASH_KEY, h);
-    toast('মাস্টার কি সেট হয়েছে ✅');
-  }
-
-  async function verifyMasterOverride(){
-    const saved = localStorage.getItem(DEV_MASTER_HASH_KEY);
-    if(!saved) return alert('কোনো মাস্টার কি সেট করা নেই। অনুমোদিত ডিভাইস থেকেই অনুমতি দিন।');
-    const key = prompt('জরুরি মাস্টার কি লিখুন:');
-    if(key === null) return false;
-    const h = await sha256Hex('hp_master_salt_' + key.trim());
-    if(h === saved){
-      await bindCurrentDevice();
-      return true;
-    }
-    alert('ভুল মাস্টার কি!');
-    return false;
-  }
-
-  async function clearDeviceLock(){
-    if(!isDeviceLockEnabled()) return;
-    if(isDeviceLockEnabled() && !(await isCurrentDeviceAuthorized())){
-      const ok = await verifyMasterOverride();
-      if(!ok) return;
-    }
-    if(confirm('ডিভাইস লক বন্ধ করবেন? এতে অন্য ব্রাউজারেও পাসওয়ার্ড দিয়ে লগইন করা যাবে।')){
-      localStorage.removeItem(DEV_LOCK_ENABLED_KEY);
-      localStorage.removeItem(DEV_ALLOWED_HASH_KEY);
-      await refreshDeviceUI();
-      toast('ডিভাইস লক বন্ধ করা হয়েছে');
-    }
-  }
-
-  async function refreshDeviceUI(){
-    const id = getOrCreateDeviceId();
-    if($('authDeviceId')) $('authDeviceId').textContent = id;
-    if($('settingsDeviceId')) $('settingsDeviceId').textContent = id;
-    const enabled = isDeviceLockEnabled();
-    const ok = await isCurrentDeviceAuthorized();
-    const stEl = $('deviceLockStatus');
-    const rowEl = $('deviceBindRow');
-    const setEl = $('devLockSettingStatus');
-
-    if(!enabled){
-      if(stEl){ stEl.textContent = 'ডিভাইস লক বন্ধ (যেকোনো ব্রাউজার অনুমোদিত)'; stEl.style.color = 'var(--muted)'; }
-      if(rowEl) rowEl.hidden = true;
-      if(setEl) setEl.textContent = 'ডিভাইস লক বন্ধ আছে — যেকোনো ব্রাউজারে পাসওয়ার্ড দিয়ে খোলা যাবে।';
-    }else if(ok){
-      if(stEl){ stEl.textContent = '✅ অনুমোদিত ডিভাইস/আইডি'; stEl.style.color = 'var(--ok)'; }
-      if(rowEl) rowEl.hidden = true;
-      if(setEl) setEl.textContent = 'সক্রিয় — শুধু এই অনুমোদিত ডিভাইস/আইডিতেই লগইন ও Drive সিঙ্ক চলবে।';
-    }else{
-      if(stEl){ stEl.textContent = '⛔ অননুমোদিত ব্রাউজার/ডিভাইস! লগইন ব্লক করা হয়েছে।'; stEl.style.color = 'var(--due)'; }
-      if(rowEl) rowEl.hidden = false;
-      if(setEl) setEl.textContent = '⛔ এই ডিভাইসটি অনুমোদিত নয়।';
-    }
-  }
-
-  window.hpDeviceLock = {
-    getDeviceId: getOrCreateDeviceId,
-    isEnabled: isDeviceLockEnabled,
-    isAuthorized: isCurrentDeviceAuthorized,
-    bindCurrent: bindCurrentDevice,
-    refreshUI: refreshDeviceUI
-  };
-
-  if($('copyDeviceIdBtn')) $('copyDeviceIdBtn').onclick = () => {
-    const id = getOrCreateDeviceId();
-    navigator.clipboard?.writeText(id).catch(()=>{});
-    toast('Device ID কপি হয়েছে: ' + id);
-  };
-  if($('bindThisDeviceBtn')) $('bindThisDeviceBtn').onclick = async () => {
-    if(isDeviceLockEnabled() && getAllowedDeviceHash() && !(await isCurrentDeviceAuthorized())){
-      const ok = await verifyMasterOverride();
-      if(!ok) return;
-    }
-    await bindCurrentDevice();
-  };
-  if($('overrideKeyBtn')) $('overrideKeyBtn').onclick = verifyMasterOverride;
-  if($('devBindCurrentBtn')) $('devBindCurrentBtn').onclick = bindCurrentDevice;
-  if($('devSetMasterBtn')) $('devSetMasterBtn').onclick = setMasterOverrideKey;
-  if($('devClearBtn')) $('devClearBtn').onclick = clearDeviceLock;
-
-  refreshDeviceUI();
-})();
-
 /* User Password Lock System */
 (function(){
   const KEY='hp_pass_hash';
+  const DEVICE_KEY='hp_device_binding';
+  const UNLOCK_KEY='hp_browser_unlocked';
+  function getDeviceBinding(){
+    let binding='';
+    try{binding=localStorage.getItem(DEVICE_KEY)||''}catch{}
+    return binding;
+  }
+  function createDeviceBinding(){
+    if(getDeviceBinding())return getDeviceBinding();
+    const bytes=new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const binding=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    try{localStorage.setItem(DEVICE_KEY,binding)}catch{}
+    return binding;
+  }
+  function markBrowserUnlocked(){try{localStorage.setItem(UNLOCK_KEY,'1')}catch{}}
+  function isBrowserUnlocked(){try{return localStorage.getItem(UNLOCK_KEY)==='1'}catch{return false}}
+  function lockThisBrowser(){try{localStorage.removeItem(UNLOCK_KEY)}catch{}}
   async function hashPass(pass){
     const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hp_pw_salt_'+pass));
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1849,36 +1701,36 @@ calc();
   const i18nAuth = {
     bn: {
       unlockTitle: '🔒 হিসাব খাতা লক',
-      unlockSub: 'সফটওয়্যারটি খুলতে আপনার পাসওয়ার্ড লিখুন',
-      unlockPh: 'পাসওয়ার্ড লিখুন',
+      unlockSub: 'এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন',
+      unlockPh: '৪-৮ সংখ্যার PIN লিখুন',
       unlockBtn: 'আনলক করুন',
-      setupTitle: '🔐 নতুন পাসওয়ার্ড সেট করুন',
-      setupSub: 'সফটওয়্যার সুরক্ষিত রাখতে একটি পাসওয়ার্ড দিন (ন্যূনতম ৪ অক্ষর)',
-      setupPh: 'নতুন পাসওয়ার্ড লিখুন',
-      setupBtn: 'পাসওয়ার্ড সেট করুন',
-      changeTitle: '🔑 পাসওয়ার্ড পরিবর্তন',
-      changeSub: 'বর্তমান এবং নতুন পাসওয়ার্ড লিখুন',
+      setupTitle: '🔐 নতুন PIN সেট করুন',
+      setupSub: 'শুধু এই ব্রাউজার ও ডিভাইসে ব্যবহার করার জন্য ৪-৮ সংখ্যার PIN দিন',
+      setupPh: 'নতুন PIN লিখুন',
+      setupBtn: 'PIN সেট করুন',
+      changeTitle: '🔑 PIN পরিবর্তন',
+      changeSub: 'বর্তমান এবং নতুন PIN লিখুন',
       changeBtn: 'পরিবর্তন করুন',
-      oldPh: 'বর্তমান পাসওয়ার্ড',
-      confPh: 'পাসওয়ার্ড পুনরায় লিখুন',
-      changeLink: 'পাসওয়ার্ড পরিবর্তন',
+      oldPh: 'বর্তমান PIN',
+      confPh: 'PIN পুনরায় লিখুন',
+      changeLink: 'PIN পরিবর্তন',
       cancelLink: 'বাতিল'
     },
     en: {
       unlockTitle: '🔒 Hisab Khata Lock',
-      unlockSub: 'Enter your password to unlock the software',
-      unlockPh: 'Enter password',
+      unlockSub: 'Enter your PIN to unlock this device',
+      unlockPh: 'Enter 4-8 digit PIN',
       unlockBtn: 'Unlock',
-      setupTitle: '🔐 Set New Password',
-      setupSub: 'Create a password to protect your data (min 4 characters)',
-      setupPh: 'Enter new password',
-      setupBtn: 'Set Password',
-      changeTitle: '🔑 Change Password',
-      changeSub: 'Enter current and new password',
-      changeBtn: 'Update Password',
-      oldPh: 'Current password',
-      confPh: 'Confirm password',
-      changeLink: 'Change Password',
+      setupTitle: '🔐 Set New PIN',
+      setupSub: 'Set a 4-8 digit PIN for this browser and device only',
+      setupPh: 'Enter new PIN',
+      setupBtn: 'Set PIN',
+      changeTitle: '🔑 Change PIN',
+      changeSub: 'Enter current and new PIN',
+      changeBtn: 'Update PIN',
+      oldPh: 'Current PIN',
+      confPh: 'Confirm PIN',
+      changeLink: 'Change PIN',
       cancelLink: 'Cancel'
     }
   };
@@ -1918,29 +1770,29 @@ calc();
   function setMode(m){
     mode=m;clearFields();
     if(m==='setup'){
-      titleEl.textContent='🔐 নতুন পাসওয়ার্ড সেট করুন';
-      subEl.textContent='সফটওয়্যার সুরক্ষিত রাখতে একটি পাসওয়ার্ড দিন (ন্যূনতম ৪ অক্ষর)';
+      titleEl.textContent='🔐 নতুন PIN সেট করুন';
+      subEl.textContent='শুধু এই ব্রাউজার ও ডিভাইসে ব্যবহার করার জন্য ৪-৮ সংখ্যার PIN দিন';
       oldWrap.hidden=true;oldEl.required=false;
       confWrap.hidden=false;confEl.required=true;
-      passEl.placeholder='নতুন পাসওয়ার্ড লিখুন';
-      submitBtn.textContent='পাসওয়ার্ড সেট করুন';
+      passEl.placeholder='নতুন PIN লিখুন';
+      submitBtn.textContent='PIN সেট করুন';
       changeBtn.hidden=true;
       cancelBtn.hidden=true;
     }else if(m==='change'){
-      titleEl.textContent='🔑 পাসওয়ার্ড পরিবর্তন';
-      subEl.textContent='বর্তমান এবং নতুন পাসওয়ার্ড লিখুন';
+      titleEl.textContent='🔑 PIN পরিবর্তন';
+      subEl.textContent='বর্তমান এবং নতুন ৪-৮ সংখ্যার PIN লিখুন';
       oldWrap.hidden=false;oldEl.required=true;
       confWrap.hidden=false;confEl.required=true;
-      passEl.placeholder='নতুন পাসওয়ার্ড লিখুন';
+      passEl.placeholder='নতুন PIN লিখুন';
       submitBtn.textContent='পরিবর্তন করুন';
       changeBtn.hidden=true;
       cancelBtn.hidden=false;
     }else{
       titleEl.textContent='🔒 হিসাব খাতা লক';
-      subEl.textContent='সফটওয়্যার খুলতে আপনার পাসওয়ার্ড দিন';
+      subEl.textContent='এই ডিভাইসের হিসাব খাতা খুলতে আপনার PIN লিখুন';
       oldWrap.hidden=true;oldEl.required=false;
       confWrap.hidden=true;confEl.required=false;
-      passEl.placeholder='পাসওয়ার্ড লিখুন';
+      passEl.placeholder='PIN লিখুন';
       submitBtn.textContent='আনলক করুন';
       changeBtn.hidden=!hasPass();
       cancelBtn.hidden=true;
@@ -1954,7 +1806,7 @@ calc();
   }
   function syncSettingsUI(){
     const active=hasPass();
-    $('authStatus').textContent=active?'ইউজার পাসওয়ার্ড লক সক্রিয় আছে':'পাসওয়ার্ড লক বর্তমানে বন্ধ আছে';
+    $('authStatus').textContent=active?'এই ডিভাইসের PIN লক সক্রিয় আছে':'PIN লক বর্তমানে বন্ধ আছে';
     $('authDisableBtn').disabled=!active;
   }
 
@@ -1973,29 +1825,25 @@ calc();
     errEl.textContent='';
     const pass=passEl.value;
     if(mode==='setup'){
-      if(pass.length<4){errEl.textContent='পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে';return}
-      if(pass!==confEl.value){errEl.textContent='দুটি পাসওয়ার্ড মেলেনি';return}
+      if(!/^\d{4,8}$/.test(pass)){errEl.textContent='PIN অবশ্যই ৪-৮ সংখ্যার হতে হবে';return}
+      if(pass!==confEl.value){errEl.textContent='দুটি PIN মেলেনি';return}
+      createDeviceBinding();
       localStorage.setItem(KEY,await hashPass(pass));
-      lockEl.hidden=true;syncSettingsUI();toast('পাসওয়ার্ড সেট হয়েছে ✅');return;
+      markBrowserUnlocked();
+      lockEl.hidden=true;syncSettingsUI();toast('এই ডিভাইসের জন্য PIN সেট হয়েছে ✅');return;
     }
     if(mode==='change'){
       const saved=localStorage.getItem(KEY);
       if(await hashPass(oldEl.value)!==saved){errEl.textContent='বর্তমান পাসওয়ার্ডটি ভুল';return}
-      if(pass.length<4){errEl.textContent='নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে';return}
-      if(pass!==confEl.value){errEl.textContent='নতুন পাসওয়ার্ড দুটি মেলেনি';return}
+      if(!/^\d{4,8}$/.test(pass)){errEl.textContent='নতুন PIN অবশ্যই ৪-৮ সংখ্যার হতে হবে';return}
+      if(pass!==confEl.value){errEl.textContent='নতুন PIN দুটি মেলেনি';return}
       localStorage.setItem(KEY,await hashPass(pass));
-      lockEl.hidden=true;syncSettingsUI();toast('পাসওয়ার্ড পরিবর্তন হয়েছে ✅');return;
+      markBrowserUnlocked();
+      lockEl.hidden=true;syncSettingsUI();toast('PIN পরিবর্তন হয়েছে ✅');return;
     }
     const saved=localStorage.getItem(KEY);
     if(await hashPass(pass)===saved){
-      if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
-        errEl.textContent='⛔ এই ব্রাউজার/ডিভাইস অনুমোদিত নয়! অনুমোদিত আইডি বা মাস্টার কি ব্যবহার করুন।';
-        await window.hpDeviceLock.refreshUI();
-        return;
-      }
-      if(window.hpDeviceLock && !window.hpDeviceLock.isEnabled()){
-        await window.hpDeviceLock.bindCurrent();
-      }
+      markBrowserUnlocked();
       lockEl.hidden=true;clearFields();toast('স্বাগতম! হিসাব খাতা খোলা হয়েছে');
     }else{
       errEl.textContent='ভুল পাসওয়ার্ড! আবার চেষ্টা করুন';
@@ -2004,21 +1852,26 @@ calc();
   };
 
   changeBtn.onclick=()=>openLock('change');
-  cancelBtn.onclick=()=>{lockEl.hidden=true;clearFields()};
-  $('lockBtn').onclick=()=>openLock(hasPass()?'unlock':'setup');
+  cancelBtn.onclick=()=>{if(isBrowserUnlocked()){lockEl.hidden=true;clearFields()}};
+  $('lockBtn').onclick=()=>{lockThisBrowser();openLock(hasPass()?'unlock':'setup')};
   $('authSetBtn').onclick=()=>openLock(hasPass()?'change':'setup');
   $('authDisableBtn').onclick=async()=>{
     if(!hasPass())return;
-    const cur=prompt('পাসওয়ার্ড বন্ধ করতে বর্তমান পাসওয়ার্ড দিন:');
+    const cur=prompt('PIN লক বন্ধ করতে বর্তমান PIN দিন:');
     if(cur===null)return;
     if(await hashPass(cur)!==localStorage.getItem(KEY)){alert('ভুল পাসওয়ার্ড!');return}
-    if(confirm('পাসওয়ার্ড লক বন্ধ করে দেবেন?')){
-      localStorage.removeItem(KEY);syncSettingsUI();toast('পাসওয়ার্ড লক বন্ধ করা হয়েছে');
+    if(confirm('PIN লক বন্ধ করে দেবেন?')){
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(DEVICE_KEY);
+      lockThisBrowser();
+      syncSettingsUI();toast('PIN লক বন্ধ করা হয়েছে');
     }
   };
 
   syncSettingsUI();
-  if(hasPass()){openLock('unlock')}else{lockEl.hidden=true}
+  if(hasPass()){
+    if(isBrowserUnlocked()&&getDeviceBinding()){lockEl.hidden=true}else{openLock('unlock')}
+  }else{openLock('setup')}
 })();
 
 
@@ -2195,16 +2048,9 @@ calc();
     if(isAuto && !autoOn) return;
     if(syncing) return;
 
-    const deviceId = (window.hpDeviceLock && window.hpDeviceLock.getDeviceId()) || '';
-    if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
-      setStatus('অবস্থা: ⛔ অননুমোদিত ডিভাইস থেকে Drive সিঙ্ক ব্লক করা হয়েছে।');
-      if(manualClick) alert('এই ডিভাইস/আইডি অনুমোদিত নয়।');
-      return;
-    }
     const payloadObj = {
       action: 'backup',
       token: ($('gdriveToken') && $('gdriveToken').value.trim()) || '',
-      deviceId: deviceId,
       fileName: ($('gdriveFile') && $('gdriveFile').value.trim()) || 'hisab-khata-latest.json',
       updatedAt: new Date().toISOString(),
       data: (rows || []).concat(exps || [])
@@ -2242,16 +2088,11 @@ calc();
     const url = ($('gdriveUrl') && $('gdriveUrl').value.trim()) || '';
     if(!url) return alert('প্রথমে Google Drive Apps Script Webhook URL দিন।');
     const fileName = encodeURIComponent(($('gdriveFile') && $('gdriveFile').value.trim()) || 'hisab-khata-latest.json');
-    if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
-      setStatus('অবস্থা: ⛔ অননুমোদিত ডিভাইস থেকে Drive রিস্টোর ব্লক করা হয়েছে।');
-      return alert('এই ডিভাইস/আইডি অনুমোদিত নয়।');
-    }
     const token = encodeURIComponent(($('gdriveToken') && $('gdriveToken').value.trim()) || '');
-    const deviceId = encodeURIComponent((window.hpDeviceLock && window.hpDeviceLock.getDeviceId()) || '');
     setStatus('অবস্থা: Google Drive থেকে ব্যাকআপ আনা হচ্ছে...');
     try{
       const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}action=restore&fileName=${fileName}&token=${token}&deviceId=${deviceId}`);
+      const res = await fetch(`${url}${sep}action=restore&fileName=${fileName}&token=${token}`);
       const j = await res.json();
       const d = Array.isArray(j) ? j : (Array.isArray(j.data) ? j.data : null);
       if(!d || !d.every(r => r && r.id && Array.isArray(r.pay))) throw new Error('invalid');
