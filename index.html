@@ -369,6 +369,17 @@ button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
 .file-btn.alt:hover{background:var(--main-soft)}
 
 /* Table / Rows */
+
+.cust-thumb{
+  width:42px;height:52px;object-fit:cover;border-radius:7px;
+  border:1px solid var(--line);display:block;background:var(--bg);
+}
+.cust-thumb-empty{
+  width:42px;height:52px;border-radius:7px;border:1px dashed var(--line);
+  background:var(--bg);color:var(--muted);display:grid;place-items:center;
+  font-size:18px;
+}
+
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 table{width:100%;border-collapse:collapse;min-width:760px}
 th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -1073,11 +1084,15 @@ function draw(){
     const sumDue=L.reduce((a,v)=>a+v.total-paidOf(v),0);
     $('listSummary').textContent=L.length?`মোট দেখানো হচ্ছে: ${bn(L.length)} জন • অবশিষ্ট বাকি: ${tk(sumDue)}`:'';
     $('list').innerHTML=L.length?`<div class="tbl"><table>
-      <thead><tr><th>ক্রমিক</th><th>নাম</th><th>ঠিকানা</th><th>ফোন</th><th class="num">চুক্তি</th><th class="num">বাকি</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead>
+      <thead><tr><th>ক্রমিক</th><th>ছবি</th><th>নাম</th><th>ঠিকানা</th><th>ফোন</th><th class="num">চুক্তি</th><th class="num">বাকি</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead>
       <tbody>${L.map((r,idx)=>{
         const d=r.total-paidOf(r),late=isLate(r);
+        const thumbHtml = r.photo
+          ? `<img class="cust-thumb" src="${esc(r.photo)}" alt="${esc(r.name||'')}" loading="lazy">`
+          : `<div class="cust-thumb-empty" aria-hidden="true">👤</div>`;
         return `<tr>
           <td><b>${bn(idx+1)}</b></td>
+          <td>${thumbHtml}</td>
           <td><b>${esc(r.name)}</b></td>
           <td>${esc(r.addr||'-')}</td>
           <td>${esc(r.phone||'-')}</td>
