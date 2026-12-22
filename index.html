@@ -1196,7 +1196,7 @@ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
 });
 
 /* Export CSV */
-$('listcsv').onclick=()=>{
+if($('listcsv')) $('listcsv').onclick=()=>{
   const L=rows.filter(r=>!$('only').checked||r.total>paidOf(r)).sort(by[$('order').value]||by.sl);
   if(!L.length)return alert('তালিকায় কোনো গ্রাহক নেই।');
   const head=['ক্রমিক','নাম','ঠিকানা','ফোন','কাজের বিবরণ','মোট চুক্তি','অগ্রিম','মোট পরিশোধ','মোট বাকি','পরিশোধের তারিখ'];
@@ -1209,7 +1209,7 @@ $('listcsv').onclick=()=>{
 };
 
 /* Export Excel (.xlsx) */
-$('listxlsx').onclick=()=>{
+if($('listxlsx')) $('listxlsx').onclick=()=>{
   const L=rows.filter(r=>!$('only').checked||r.total>paidOf(r)).sort(by[$('order').value]||by.sl);
   if(!L.length)return alert('তালিকায় কোনো গ্রাহক নেই।');
   const head=['ক্রমিক','নাম','ঠিকানা','ফোন','কাজের বিবরণ','মোট চুক্তি','অগ্রিম','মোট পরিশোধ','মোট বাকি','পরিশোধের তারিখ','নোট'];
@@ -1233,7 +1233,7 @@ $('listxlsx').onclick=()=>{
 };
 
 /* Sample Excel Template (.xlsx) */
-$('sampleXlsx').onclick=()=>{
+if($('sampleXlsx')) $('sampleXlsx').onclick=()=>{
   const head=['নাম','ফোন','ঠিকানা','কাজের বিবরণ','মোট চুক্তি','অগ্রিম','পরিশোধের তারিখ','নোট'];
   const sample=[
     head,
@@ -1286,7 +1286,7 @@ function parseExcelDate(v){
   return '';
 }
 
-$('excelImp').onchange=async e=>{
+if($('excelImp')) $('excelImp').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
   try{
@@ -1391,7 +1391,7 @@ $('excelImp').onchange=async e=>{
 
 
 /* PDF Upload Handler */
-$('pdfImp').onchange = e => {
+if($('pdfImp')) $('pdfImp').onchange = e => {
   const file = e.target.files[0];
   if (!file) return;
   const url = URL.createObjectURL(file);
@@ -1421,7 +1421,7 @@ $('imp').onchange=async e=>{
 };
 
 /* Auto Backup */
-let handle=null,hdb=null,queue=Promise.resolve();
+var handle=null,hdb=null,queue=Promise.resolve();
 const say=t=>{if($('st'))$('st').textContent=t;if($('syncStatus'))$('syncStatus').textContent=t;if($('syncDisconnectBtn'))$('syncDisconnectBtn').hidden=!handle;};
 const h=indexedDB.open('hisabpati-file',1);
 h.onupgradeneeded=()=>h.result.createObjectStore('h');
@@ -1716,7 +1716,7 @@ async function receipt(r,print){
   document.body.classList.add('rprint');window.print();
 }
 
-$('listpdf').onclick=async()=>{
+if($('listpdf')) $('listpdf').onclick=async()=>{
   await document.fonts.ready;
   const q=$('q').value.toLowerCase();
   const L=rows.filter(r=>(r.name+r.phone+r.addr).toLowerCase().includes(q)&&(!$('only').checked||r.total>paidOf(r))).sort(by[$('order').value]||by.sl);
