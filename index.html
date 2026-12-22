@@ -601,6 +601,18 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
       <button type="button" class="auth-link" id="authChangeBtn">পাসওয়ার্ড পরিবর্তন</button>
       <button type="button" class="auth-link" id="authCancelBtn" hidden>বাতিল</button>
     </div>
+    <div id="deviceLockBox" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);text-align:left;font-size:12.5px;color:var(--muted)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <span><b>🪪 Device ID:</b> <code id="authDeviceId" style="user-select:all">...</code></span>
+        <button type="button" class="auth-link" id="copyDeviceIdBtn" style="font-size:12px">কপি</button>
+      </div>
+      <div id="deviceLockStatus" style="margin-top:4px;font-weight:600"></div>
+      <div id="deviceBindRow" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" hidden>
+        <button type="button" class="alt sm" id="bindThisDeviceBtn" style="flex:1;min-height:32px;font-size:12px">এই ব্রাউজার/আইডি অনুমোদন দিন</button>
+        <button type="button" class="danger-alt sm" id="overrideKeyBtn" style="min-height:32px;font-size:12px">মাস্টার কি</button>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -745,6 +757,20 @@ body.listonly .core,body.listonly .bar,body.listonly .fab{display:none}
           <button type="button" class="danger-alt sm" id="authDisableBtn">পাসওয়ার্ড বন্ধ করুন</button>
         </div>
       </div>
+
+      <div style="background:var(--bg);padding:12px;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div>
+          <b>🪪 অনুমোদিত ডিভাইস / আইডি লক (Single-Device)</b>
+          <div id="devLockSettingStatus" style="font-size:13.5px;color:var(--muted)">অবস্থা যাচাই হচ্ছে...</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">বর্তমান Device ID: <code id="settingsDeviceId" style="user-select:all">...</code></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="alt sm" id="devBindCurrentBtn">এই ডিভাইস লক করুন</button>
+          <button type="button" class="alt sm" id="devSetMasterBtn">মাস্টার কি সেট করুন</button>
+          <button type="button" class="danger-alt sm" id="devClearBtn">ডিভাইস লক বন্ধ</button>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -1643,6 +1669,152 @@ $('rpdf').onclick=async()=>{
 addEventListener('afterprint',()=>document.body.classList.remove('rprint'));
 calc();
 
+
+/* Single-Device / Authorized ID Lock System */
+(function(){
+  const DEV_ID_KEY = 'hp_device_id';
+  const DEV_LOCK_ENABLED_KEY = 'hp_device_lock_enabled';
+  const DEV_ALLOWED_HASH_KEY = 'hp_allowed_device_hash';
+  const DEV_MASTER_HASH_KEY = 'hp_master_override_hash';
+
+  function getOrCreateDeviceId(){
+    try{
+      let id = localStorage.getItem(DEV_ID_KEY);
+      if(!id){
+        const rand = (crypto && crypto.randomUUID) ? crypto.randomUUID().split('-')[0] : Math.random().toString(36).slice(2,10);
+        id = 'HK-' + rand.toUpperCase();
+        localStorage.setItem(DEV_ID_KEY, id);
+      }
+      return id;
+    }catch{
+      return 'HK-TEMP';
+    }
+  }
+
+  async function sha256Hex(str){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function getDeviceHash(id){
+    return sha256Hex('hp_dev_salt_' + String(id || '').trim().toUpperCase());
+  }
+
+  function isDeviceLockEnabled(){
+    try{ return localStorage.getItem(DEV_LOCK_ENABLED_KEY) === '1'; }catch{ return false; }
+  }
+
+  function getAllowedDeviceHash(){
+    try{ return localStorage.getItem(DEV_ALLOWED_HASH_KEY) || ''; }catch{ return ''; }
+  }
+
+  async function isCurrentDeviceAuthorized(){
+    if(!isDeviceLockEnabled()) return true;
+    const allowed = getAllowedDeviceHash();
+    if(!allowed) return true;
+    const curHash = await getDeviceHash(getOrCreateDeviceId());
+    return curHash === allowed;
+  }
+
+  async function bindCurrentDevice(){
+    const id = getOrCreateDeviceId();
+    const h = await getDeviceHash(id);
+    localStorage.setItem(DEV_ALLOWED_HASH_KEY, h);
+    localStorage.setItem(DEV_LOCK_ENABLED_KEY, '1');
+    await refreshDeviceUI();
+    toast('এই ডিভাইস/আইডি অনুমোদিত হয়েছে ✅');
+  }
+
+  async function setMasterOverrideKey(){
+    const key = prompt('অন্য ব্রাউজার জরুরি খুলতে একটি মাস্টার কি (কমপক্ষে ৬ অক্ষর) লিখুন:');
+    if(key === null) return;
+    if(key.trim().length < 6) return alert('মাস্টার কি কমপক্ষে ৬ অক্ষরের হতে হবে।');
+    const h = await sha256Hex('hp_master_salt_' + key.trim());
+    localStorage.setItem(DEV_MASTER_HASH_KEY, h);
+    toast('মাস্টার কি সেট হয়েছে ✅');
+  }
+
+  async function verifyMasterOverride(){
+    const saved = localStorage.getItem(DEV_MASTER_HASH_KEY);
+    if(!saved) return alert('কোনো মাস্টার কি সেট করা নেই। অনুমোদিত ডিভাইস থেকেই অনুমতি দিন।');
+    const key = prompt('জরুরি মাস্টার কি লিখুন:');
+    if(key === null) return false;
+    const h = await sha256Hex('hp_master_salt_' + key.trim());
+    if(h === saved){
+      await bindCurrentDevice();
+      return true;
+    }
+    alert('ভুল মাস্টার কি!');
+    return false;
+  }
+
+  async function clearDeviceLock(){
+    if(!isDeviceLockEnabled()) return;
+    if(isDeviceLockEnabled() && !(await isCurrentDeviceAuthorized())){
+      const ok = await verifyMasterOverride();
+      if(!ok) return;
+    }
+    if(confirm('ডিভাইস লক বন্ধ করবেন? এতে অন্য ব্রাউজারেও পাসওয়ার্ড দিয়ে লগইন করা যাবে।')){
+      localStorage.removeItem(DEV_LOCK_ENABLED_KEY);
+      localStorage.removeItem(DEV_ALLOWED_HASH_KEY);
+      await refreshDeviceUI();
+      toast('ডিভাইস লক বন্ধ করা হয়েছে');
+    }
+  }
+
+  async function refreshDeviceUI(){
+    const id = getOrCreateDeviceId();
+    if($('authDeviceId')) $('authDeviceId').textContent = id;
+    if($('settingsDeviceId')) $('settingsDeviceId').textContent = id;
+    const enabled = isDeviceLockEnabled();
+    const ok = await isCurrentDeviceAuthorized();
+    const stEl = $('deviceLockStatus');
+    const rowEl = $('deviceBindRow');
+    const setEl = $('devLockSettingStatus');
+
+    if(!enabled){
+      if(stEl){ stEl.textContent = 'ডিভাইস লক বন্ধ (যেকোনো ব্রাউজার অনুমোদিত)'; stEl.style.color = 'var(--muted)'; }
+      if(rowEl) rowEl.hidden = true;
+      if(setEl) setEl.textContent = 'ডিভাইস লক বন্ধ আছে — যেকোনো ব্রাউজারে পাসওয়ার্ড দিয়ে খোলা যাবে।';
+    }else if(ok){
+      if(stEl){ stEl.textContent = '✅ অনুমোদিত ডিভাইস/আইডি'; stEl.style.color = 'var(--ok)'; }
+      if(rowEl) rowEl.hidden = true;
+      if(setEl) setEl.textContent = 'সক্রিয় — শুধু এই অনুমোদিত ডিভাইস/আইডিতেই লগইন ও Drive সিঙ্ক চলবে।';
+    }else{
+      if(stEl){ stEl.textContent = '⛔ অননুমোদিত ব্রাউজার/ডিভাইস! লগইন ব্লক করা হয়েছে।'; stEl.style.color = 'var(--due)'; }
+      if(rowEl) rowEl.hidden = false;
+      if(setEl) setEl.textContent = '⛔ এই ডিভাইসটি অনুমোদিত নয়।';
+    }
+  }
+
+  window.hpDeviceLock = {
+    getDeviceId: getOrCreateDeviceId,
+    isEnabled: isDeviceLockEnabled,
+    isAuthorized: isCurrentDeviceAuthorized,
+    bindCurrent: bindCurrentDevice,
+    refreshUI: refreshDeviceUI
+  };
+
+  if($('copyDeviceIdBtn')) $('copyDeviceIdBtn').onclick = () => {
+    const id = getOrCreateDeviceId();
+    navigator.clipboard?.writeText(id).catch(()=>{});
+    toast('Device ID কপি হয়েছে: ' + id);
+  };
+  if($('bindThisDeviceBtn')) $('bindThisDeviceBtn').onclick = async () => {
+    if(isDeviceLockEnabled() && getAllowedDeviceHash() && !(await isCurrentDeviceAuthorized())){
+      const ok = await verifyMasterOverride();
+      if(!ok) return;
+    }
+    await bindCurrentDevice();
+  };
+  if($('overrideKeyBtn')) $('overrideKeyBtn').onclick = verifyMasterOverride;
+  if($('devBindCurrentBtn')) $('devBindCurrentBtn').onclick = bindCurrentDevice;
+  if($('devSetMasterBtn')) $('devSetMasterBtn').onclick = setMasterOverrideKey;
+  if($('devClearBtn')) $('devClearBtn').onclick = clearDeviceLock;
+
+  refreshDeviceUI();
+})();
+
 /* User Password Lock System */
 (function(){
   const KEY='hp_pass_hash';
@@ -1801,6 +1973,14 @@ calc();
     }
     const saved=localStorage.getItem(KEY);
     if(await hashPass(pass)===saved){
+      if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
+        errEl.textContent='⛔ এই ব্রাউজার/ডিভাইস অনুমোদিত নয়! অনুমোদিত আইডি বা মাস্টার কি ব্যবহার করুন।';
+        await window.hpDeviceLock.refreshUI();
+        return;
+      }
+      if(window.hpDeviceLock && !window.hpDeviceLock.isEnabled()){
+        await window.hpDeviceLock.bindCurrent();
+      }
       lockEl.hidden=true;clearFields();toast('স্বাগতম! হিসাব খাতা খোলা হয়েছে');
     }else{
       errEl.textContent='ভুল পাসওয়ার্ড! আবার চেষ্টা করুন';
@@ -1970,7 +2150,7 @@ calc();
 
   function loadCfg(){
     try{
-      if($('gdriveUrl')) $('gdriveUrl').value = localStorage.getItem(CFG_URL) || 'https://script.google.com/macros/s/AKfycbwuF8-EW5qVfmFJ8dVEtWV9GN7b8D6EYaQ7PXK9hE7wWxlHMVRu7DkcluuRgXAQ6vEu/exec';
+      if($('gdriveUrl')) $('gdriveUrl').value = localStorage.getItem(CFG_URL) || '';
       if($('gdriveToken')) $('gdriveToken').value = localStorage.getItem(CFG_TOK) || '';
       if($('gdriveFile')) $('gdriveFile').value = localStorage.getItem(CFG_FILE) || 'hisab-khata-latest.json';
       if($('gdriveAuto')) $('gdriveAuto').checked = localStorage.getItem(CFG_AUTO) === '1';
@@ -2000,9 +2180,16 @@ calc();
     if(isAuto && !autoOn) return;
     if(syncing) return;
 
+    const deviceId = (window.hpDeviceLock && window.hpDeviceLock.getDeviceId()) || '';
+    if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
+      setStatus('অবস্থা: ⛔ অননুমোদিত ডিভাইস থেকে Drive সিঙ্ক ব্লক করা হয়েছে।');
+      if(manualClick) alert('এই ডিভাইস/আইডি অনুমোদিত নয়।');
+      return;
+    }
     const payloadObj = {
       action: 'backup',
       token: ($('gdriveToken') && $('gdriveToken').value.trim()) || '',
+      deviceId: deviceId,
       fileName: ($('gdriveFile') && $('gdriveFile').value.trim()) || 'hisab-khata-latest.json',
       updatedAt: new Date().toISOString(),
       data: (rows || []).concat(exps || [])
@@ -2040,11 +2227,16 @@ calc();
     const url = ($('gdriveUrl') && $('gdriveUrl').value.trim()) || '';
     if(!url) return alert('প্রথমে Google Drive Apps Script Webhook URL দিন।');
     const fileName = encodeURIComponent(($('gdriveFile') && $('gdriveFile').value.trim()) || 'hisab-khata-latest.json');
+    if(window.hpDeviceLock && !(await window.hpDeviceLock.isAuthorized())){
+      setStatus('অবস্থা: ⛔ অননুমোদিত ডিভাইস থেকে Drive রিস্টোর ব্লক করা হয়েছে।');
+      return alert('এই ডিভাইস/আইডি অনুমোদিত নয়।');
+    }
     const token = encodeURIComponent(($('gdriveToken') && $('gdriveToken').value.trim()) || '');
+    const deviceId = encodeURIComponent((window.hpDeviceLock && window.hpDeviceLock.getDeviceId()) || '');
     setStatus('অবস্থা: Google Drive থেকে ব্যাকআপ আনা হচ্ছে...');
     try{
       const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}action=restore&fileName=${fileName}&token=${token}`);
+      const res = await fetch(`${url}${sep}action=restore&fileName=${fileName}&token=${token}&deviceId=${deviceId}`);
       const j = await res.json();
       const d = Array.isArray(j) ? j : (Array.isArray(j.data) ? j.data : null);
       if(!d || !d.every(r => r && r.id && Array.isArray(r.pay))) throw new Error('invalid');
